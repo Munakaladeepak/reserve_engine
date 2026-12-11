@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:18                     # official Postgres, version 16
+    container_name: reserve_db             # fixed name, easier to type
+    environment:                           # values are read from your .env file
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"                        # your machine's port : container's port
+    volumes:
+      - pgdata:/var/lib/postgresql    # named volume keeps data after the container is removed
+    healthcheck:                           # Docker asks Postgres "are you ready?" every 5s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:             # declares the named volume
